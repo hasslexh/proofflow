@@ -138,7 +138,7 @@ export default function MerchantView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            {zh ? '定制订单确认稿管理（Shopify 后台演示）' : 'Order Proofs Dashboard'}
+            {zh ? '定制订单确认稿管理' : 'Order Proofs'}
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
             {zh
@@ -281,11 +281,11 @@ export default function MerchantView({
       <div className="rounded-2xl bg-gradient-to-r from-slate-900 to-teal-900 p-5 text-white shadow-sm flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="text-xs font-bold uppercase tracking-wider text-teal-300">
-            {zh ? 'Shopify 商店定价方案（规划）' : 'Planned Shopify App Store Pricing'}
+            {zh ? '订阅方案' : 'Plans & Pricing'}
           </div>
           <div className="mt-1 text-sm text-slate-200">
             {zh
-              ? '免费版每月 10 单 • Starter $9/月（100 单）• Pro $24/月（不限量 + 去除品牌标 + 自动邮件）'
+              ? '免费版每月 10 单 • Starter $9/月（100 单）• Pro $24/月（不限量 + 去品牌标）'
               : 'Free: 10 proofs/mo • Starter: $9/mo (100 proofs) • Pro: $24/mo (Unlimited + White-label)'}
           </div>
         </div>

@@ -8,7 +8,14 @@ import {
   History,
 } from 'lucide-react';
 
-export default function BuyerPortalView({ proof, lang, onBack, onApprove, onRequestRevision }) {
+export default function BuyerPortalView({
+  proof,
+  lang,
+  standalone = false,
+  onBack,
+  onApprove,
+  onRequestRevision,
+}) {
   const zh = lang === 'zh';
   const [signature, setSignature] = useState(proof.customerName || '');
   const [confirmed, setConfirmed] = useState(false);
@@ -43,19 +50,21 @@ export default function BuyerPortalView({ proof, lang, onBack, onApprove, onRequ
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div className="flex items-center justify-between">
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {zh ? '返回商家后台' : 'Back to Merchant Admin'}
-        </button>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 ring-1 ring-teal-200">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          {zh ? '买家专属确认门户预览' : 'Customer Proof Portal'}
-        </span>
-      </div>
+      {!standalone && (
+        <div className="flex items-center justify-between">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {zh ? '返回商家后台' : 'Back to Order Proofs'}
+          </button>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 ring-1 ring-teal-200">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            {zh ? '买家审批视图预览' : 'Customer Portal Preview'}
+          </span>
+        </div>
+      )}
 
       <div className="overflow-hidden rounded-3xl bg-white shadow-md ring-1 ring-slate-200">
         {/* Store Header */}
