@@ -13,9 +13,25 @@ scopes = "read_orders,write_orders"
 
 [auth]
 redirect_urls = [
-  "https://hasslexh.github.io/proofflow/",
-  "https://hasslexh.github.io/proofflow/auth/callback"
+  "https://proofflow-api-production.up.railway.app/auth/callback",
+  "https://hasslexh.github.io/proofflow/"
 ]
 
 [webhooks]
 api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "https://proofflow-api-production.up.railway.app/webhooks/app/uninstalled"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/data_request" ]
+  uri = "https://proofflow-api-production.up.railway.app/webhooks/customers/data_request"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/redact" ]
+  uri = "https://proofflow-api-production.up.railway.app/webhooks/customers/redact"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "shop/redact" ]
+  uri = "https://proofflow-api-production.up.railway.app/webhooks/shop/redact"
