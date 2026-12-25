@@ -14,9 +14,22 @@ export function getProofTokenFromUrl() {
   return params.get('proof') || '';
 }
 
+export async function getSessionToken() {
+  try {
+    if (window.shopify && typeof window.shopify.idToken === 'function') {
+      return await window.shopify.idToken();
+    }
+  } catch {
+    // Not inside embedded Shopify Admin frame
+  }
+  return '';
+}
+
 async function request(path, options = {}) {
+  const token = await getSessionToken();
+  const authHeader = token ? { Authorization: `Bearer ${token}` } : {};
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...authHeader, ...(options.headers || {}) },
     ...options,
   });
   if (!res.ok) {

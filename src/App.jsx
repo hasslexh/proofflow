@@ -5,6 +5,7 @@ import {
   isBackendConfigured,
   getShopFromUrl,
   getProofTokenFromUrl,
+  getSessionToken,
   fetchProofs,
   fetchPublicProof,
   createProofApi,
@@ -28,6 +29,9 @@ export default function App() {
   const [loading, setLoading] = useState(liveMode);
 
   useEffect(() => {
+    // Trigger App Bridge session token check whenever opened inside Shopify Admin
+    getSessionToken();
+
     if (!liveMode) {
       if (standaloneToken) {
         const local = loadProofs().find((p) => p.id === standaloneToken);
