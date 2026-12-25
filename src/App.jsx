@@ -18,7 +18,8 @@ import BuyerPortalView from './components/BuyerPortalView';
 export default function App() {
   const standaloneToken = getProofTokenFromUrl();
   const shop = getShopFromUrl();
-  const liveMode = isBackendConfigured();
+  // Connect to live backend when opened inside a real Shopify store (?shop=...) or via real buyer link (?proof=...)
+  const liveMode = isBackendConfigured() && Boolean(shop || standaloneToken);
 
   const [proofs, setProofs] = useState(() => (liveMode ? [] : loadProofs()));
   const [standaloneProof, setStandaloneProof] = useState(null);
