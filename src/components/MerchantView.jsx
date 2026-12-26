@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Plus,
   CheckCircle2,
@@ -11,10 +11,13 @@ import {
   Tag,
   X,
 } from 'lucide-react';
+import { fetchShopifyOrders } from '../utils/api';
 
 export default function MerchantView({
   proofs,
   lang,
+  shop = '',
+  liveMode = false,
   onOpenBuyerPreview,
   onCreateProof,
   onUploadRevision,
@@ -24,15 +27,57 @@ export default function MerchantView({
   const [copiedId, setCopiedId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [revTarget, setRevTarget] = useState(null);
+  const [shopifyOrders, setShopifyOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
 
   const [form, setForm] = useState({
-    orderNumber: '#1043',
+    orderGid: '',
+    orderNumber: '#1001',
     productTitle: '',
     customerName: '',
     customerEmail: '',
     merchantNote: '',
     imageUrl: '',
   });
+
+  useEffect(() => {
+    if (!modalOpen || !liveMode || !shop) return;
+    setOrdersLoading(true);
+    fetchShopifyOrders(shop)
+      .then((res) => {
+        const list = res?.orders || [];
+        setShopifyOrders(list);
+        if (list.length > 0 && !form.orderGid) {
+          const o = list[0];
+          setForm((prev) => ({
+            ...prev,
+            orderGid: o.orderGid,
+            orderNumber: o.orderNumber,
+            productTitle: o.productTitle,
+            customerName: o.customerName,
+            customerEmail: o.customerEmail,
+          }));
+        }
+      })
+      .catch(() => setShopifyOrders([]))
+      .finally(() => setOrdersLoading(false));
+  }, [modalOpen, liveMode, shop]);
+
+  const handleSelectOrder = (gid) => {
+    const o = shopifyOrders.find((it) => it.orderGid === gid);
+    if (!o) {
+      setForm((prev) => ({ ...prev, orderGid: '' }));
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      orderGid: o.orderGid,
+      orderNumber: o.orderNumber,
+      productTitle: o.productTitle,
+      customerName: o.customerName,
+      customerEmail: o.customerEmail,
+    }));
+  };
 
   const [revImage, setRevImage] = useState('');
   const [revNote, setRevNote] = useState('');
@@ -67,7 +112,8 @@ export default function MerchantView({
     if (!form.customerName.trim() || !form.productTitle.trim()) return;
     onCreateProof({
       id: `pf-${Date.now().toString().slice(-4)}`,
-      orderNumber: form.orderNumber.trim() || '#1043',
+      orderGid: form.orderGid || '',
+      orderNumber: form.orderNumber.trim() || '#1001',
       productTitle: form.productTitle.trim(),
       customerName: form.customerName.trim(),
       customerEmail: form.customerEmail.trim() || 'buyer@example.com',
@@ -309,6 +355,33 @@ export default function MerchantView({
                 <X className="h-5 w-5" />
               </button>
             </div>
+            {liveMode && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  {zh ? '从 Shopify 真实订单选择（自动回写标签）' : 'Select Shopify Order (auto-syncs tags)'}
+                </label>
+                <select
+                  value={form.orderGid}
+                  onChange={(e) => handleSelectOrder(e.target.value)}
+                  className="w-full rounded-xl border border-teal-300 bg-teal-50/40 px-3 py-2 text-sm font-medium focus:border-teal-600 focus:outline-none"
+                >
+                  {ordersLoading ? (
+                    <option value="">Loading Shopify orders...</option>
+                  ) : shopifyOrders.length === 0 ? (
+                    <option value="">No Shopify orders found (enter manually)</option>
+                  ) : (
+                    <>
+                      <option value="">— Select an order —</option>
+                      {shopifyOrders.map((o) => (
+                        <option key={o.orderGid} value={o.orderGid}>
+                          {o.orderNumber} • {o.customerName} — {o.productTitle}
+                        </option>
+                      ))}
+                    </>
+                  )}
+                </select>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <input
                 type="text"

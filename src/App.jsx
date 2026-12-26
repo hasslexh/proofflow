@@ -102,9 +102,11 @@ export default function App() {
   };
 
   const handleApprove = async (id, signedName) => {
-    if (liveMode && standaloneToken) {
-      const res = await approveProofApi(standaloneToken, signedName);
-      setStandaloneProof(res.proof);
+    if (liveMode) {
+      const targetToken = standaloneToken || id;
+      const res = await approveProofApi(targetToken, signedName);
+      if (standaloneToken) setStandaloneProof(res.proof);
+      else setProofs((prev) => prev.map((p) => (p.id === id ? res.proof : p)));
       return;
     }
     const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
@@ -131,9 +133,11 @@ export default function App() {
   };
 
   const handleRequestRevision = async (id, text) => {
-    if (liveMode && standaloneToken) {
-      const res = await requestRevisionApi(standaloneToken, text);
-      setStandaloneProof(res.proof);
+    if (liveMode) {
+      const targetToken = standaloneToken || id;
+      const res = await requestRevisionApi(targetToken, text);
+      if (standaloneToken) setStandaloneProof(res.proof);
+      else setProofs((prev) => prev.map((p) => (p.id === id ? res.proof : p)));
       return;
     }
     const update = (p) => ({
@@ -236,6 +240,8 @@ export default function App() {
           <MerchantView
             proofs={proofs}
             lang={lang}
+            shop={shop}
+            liveMode={liveMode}
             onOpenBuyerPreview={(id) => setBuyerProofId(id)}
             onCreateProof={handleCreateProof}
             onUploadRevision={handleUploadRevision}

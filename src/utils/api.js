@@ -43,6 +43,10 @@ export async function fetchProofs(shop) {
   return request(`/api/proofs?shop=${encodeURIComponent(shop)}`);
 }
 
+export async function fetchShopifyOrders(shop) {
+  return request(`/api/orders?shop=${encodeURIComponent(shop)}`);
+}
+
 export async function fetchPublicProof(token) {
   return request(`/api/public/proofs/${encodeURIComponent(token)}`);
 }

@@ -137,7 +137,9 @@ export default function BuyerPortalView({
                 <strong>{proof.approvedBy}</strong> • {proof.approvedAt}
               </div>
               <div className="pt-1 font-mono text-[11px] text-emerald-700">
-                Shopify Order Tag synced: <strong>proof-approved</strong>
+                {proof.tagSynced
+                  ? <>Shopify Order Tag synced: <strong>proof-approved</strong></>
+                  : <>Approval saved locally (no linked Shopify order tag synced)</>}
               </div>
             </div>
           ) : !revisionMode ? (
